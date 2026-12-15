@@ -3,8 +3,23 @@ import { store } from "../store/memoryStore.js";
 import { aiQuerySchema } from "../validators/schemas.js";
 import { generateLogisticsInsight } from "../services/llmOrchestrator.js";
 import { inspectPromptSecurity } from "../security/promptGuard.js";
+import { getPromptCatalog, getActivePrompt } from "../ai/promptRegistry.js";
+import { runAiEvaluationSuite } from "../ai/promptEvaluator.js";
 
 const router = Router();
+
+router.get("/prompts", (_req, res) => {
+  res.json({
+    activePrompt: getActivePrompt(),
+    versions: getPromptCatalog(),
+  });
+});
+
+router.post("/evaluate", (req, res) => {
+  const { promptVersion } = req.body || {};
+  const report = runAiEvaluationSuite(store, promptVersion || "v1.1.0");
+  return res.json({ data: report });
+});
 
 router.post("/copilot", (req, res) => {
   const parsed = aiQuerySchema.safeParse(req.body);
@@ -12,7 +27,6 @@ router.post("/copilot", (req, res) => {
     return res.status(400).json({ error: "Validation failed", details: parsed.error.flatten() });
   }
 
-  // 1. Prompt-Injection & Data Exfiltration Guardrail
   const guard = inspectPromptSecurity(parsed.data.prompt);
   if (!guard.safe) {
     return res.status(400).json({
@@ -22,7 +36,6 @@ router.post("/copilot", (req, res) => {
     });
   }
 
-  // 2. Role-scoped data view so CUSTOMER AI queries cannot leak other tenants' shipments
   const scopedStore =
     req.user?.role === "CUSTOMER"
       ? {
@@ -33,13 +46,20 @@ router.post("/copilot", (req, res) => {
         }
       : store;
 
+  const activePrompt = getActivePrompt();
   const result = generateLogisticsInsight({
     prompt: guard.sanitizedPrompt,
     shipmentId: parsed.data.shipmentId,
     store: scopedStore,
   });
 
-  return res.json({ data: result });
+  return res.json({
+    data: {
+      ...result,
+      promptVersion: activePrompt.version,
+      promptChecksum: activePrompt.checksum,
+    },
+  });
 });
 
 export default router;

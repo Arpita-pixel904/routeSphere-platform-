@@ -1,0 +1,9 @@
+# Default repository owner
+* @Arpita-pixel904
+
+# Critical security, database, and AI prompt governance paths
+/backend/src/middleware/ @Arpita-pixel904
+/backend/src/security/ @Arpita-pixel904
+/backend/src/ai/ @Arpita-pixel904
+/backend/db/ @Arpita-pixel904
+/docker-compose.yml @Arpita-pixel904
