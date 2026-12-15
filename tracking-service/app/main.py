@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from fastapi import FastAPI, HTTPException
 from .schemas import GpsPingIn, TelemetryRetrievalRequest
 from .store import telemetry_store
-from .eta_engine import compute_live_eta
+from .eta_engine import compute_live_eta, haversine_km
 
 app = FastAPI(
     title="RouteSphere FastAPI Tracking & Telemetry Service",
@@ -23,7 +23,7 @@ def health_check():
 
 @app.post("/api/v1/telemetry/ingest", status_code=201)
 def ingest_gps_event(ping: GpsPingIn):
-    # Idempotent deduplication check
+    # 1. Idempotent deduplication check
     if ping.event_id in telemetry_store.seen_event_ids:
         return {
             "status": "DUPLICATE_IGNORED",
@@ -31,19 +31,29 @@ def ingest_gps_event(ping: GpsPingIn):
             "latest_position": telemetry_store.latest_positions.get(ping.shipment_id),
         }
 
-    event_dict = ping.model_dump()
-    event_dict["recorded_at"] = ping.recorded_at.isoformat()
-
-    history = telemetry_store.events_by_shipment.setdefault(ping.shipment_id, [])
-
-    # Check chronological ordering against latest projected timestamp
+    # 2. Check chronological ordering & impossible GPS teleportation jumps
     current_latest = telemetry_store.latest_positions.get(ping.shipment_id)
     is_newer = True
     if current_latest:
         prev_ts = datetime.fromisoformat(current_latest["recorded_at"])
         if ping.recorded_at < prev_ts:
             is_newer = False
+        else:
+            delta_hours = (ping.recorded_at - prev_ts).total_seconds() / 3600.0
+            if delta_hours > 0:
+                jump_km = haversine_km(
+                    current_latest["lat"], current_latest["lng"], ping.lat, ping.lng
+                )
+                if (jump_km / delta_hours) > 250.0:
+                    raise HTTPException(
+                        status_code=422,
+                        detail="Impossible GPS coordinate jump detected (implied speed > 250 km/h)",
+                    )
 
+    event_dict = ping.model_dump()
+    event_dict["recorded_at"] = ping.recorded_at.isoformat()
+
+    history = telemetry_store.events_by_shipment.setdefault(ping.shipment_id, [])
     telemetry_store.seen_event_ids.add(ping.event_id)
     history.append(event_dict)
 
