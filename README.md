@@ -16,6 +16,7 @@ RouteSphere is a full-stack, AI-enabled logistics and fleet telemetry platform e
 | **04** | **Location & Role Security** | Completed | JWT authentication (`POST /api/auth/login`), 5-role RBAC middleware, customer shipment isolation, GPS coordinate privacy & AI prompt-injection guardrails |
 | **05** | **Python Route Optimization** | Completed | Python geospatial ETA calculator, capacity & delivery-window route optimizer, telemetry data cleaning/congestion pipeline & unit tests |
 | **06** | **FastAPI Tracking Service** | Completed | FastAPI GPS ingestion with idempotency & out-of-order protection, latest position projection, live ETA endpoint & AI telemetry retrieval service |
+| **07** | **Dispatch & Event Engine** | Completed | Shipment state machine, idempotent event bus with retries & DLQ, and stateful agentic delay-mitigation workflow (`POST /api/workflows/delay-sweep`) |
 
 ---
 
