@@ -9,6 +9,7 @@ import trackingRouter from "./routes/tracking.js";
 import aiRouter from "./routes/ai.js";
 import ragRouter from "./routes/rag.js";
 import workflowsRouter from "./routes/workflows.js";
+import integrationsRouter from "./routes/integrations.js";
 import { authenticate, authorizeRoles } from "./middleware/authMiddleware.js";
 
 const app = express();
@@ -40,6 +41,7 @@ app.use("/api/tracking", authenticate, trackingRouter);
 app.use("/api/ai", authenticate, aiRouter);
 app.use("/api/rag", authenticate, ragRouter);
 app.use("/api/workflows", authenticate, workflowsRouter);
+app.use("/api/integrations", authenticate, integrationsRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ error: "Endpoint not found" });
