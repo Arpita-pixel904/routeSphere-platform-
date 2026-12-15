@@ -1,12 +1,14 @@
 import express from "express";
 import cors from "cors";
 import morgan from "morgan";
+import authRouter from "./routes/auth.js";
 import shipmentsRouter from "./routes/shipments.js";
 import fleetRouter from "./routes/fleet.js";
 import assignmentsRouter from "./routes/assignments.js";
 import trackingRouter from "./routes/tracking.js";
 import aiRouter from "./routes/ai.js";
 import ragRouter from "./routes/rag.js";
+import { authenticate, authorizeRoles } from "./middleware/authMiddleware.js";
 
 const app = express();
 
@@ -24,12 +26,18 @@ app.get("/health", (_req, res) => {
   });
 });
 
-app.use("/api/shipments", shipmentsRouter);
-app.use("/api/fleet", fleetRouter);
-app.use("/api/assignments", assignmentsRouter);
-app.use("/api/tracking", trackingRouter);
-app.use("/api/ai", aiRouter);
-app.use("/api/rag", ragRouter);
+app.use("/api/auth", authRouter);
+app.use("/api/shipments", authenticate, shipmentsRouter);
+app.use(
+  "/api/fleet",
+  authenticate,
+  authorizeRoles("ADMIN", "DISPATCHER", "WAREHOUSE"),
+  fleetRouter
+);
+app.use("/api/assignments", authenticate, assignmentsRouter);
+app.use("/api/tracking", authenticate, trackingRouter);
+app.use("/api/ai", authenticate, aiRouter);
+app.use("/api/rag", authenticate, ragRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ error: "Endpoint not found" });

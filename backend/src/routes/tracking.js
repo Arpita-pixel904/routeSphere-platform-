@@ -1,15 +1,32 @@
 import { Router } from "express";
 import { store } from "../store/memoryStore.js";
 import { trackingEventSchema } from "../validators/schemas.js";
+import { authorizeRoles } from "../middleware/authMiddleware.js";
 
 const router = Router();
 
 router.get("/:shipmentId", (req, res) => {
-  const events = store.trackingEvents.filter((e) => e.shipmentId === req.params.shipmentId);
-  res.json({ shipmentId: req.params.shipmentId, count: events.length, data: events });
+  const shipment = store.shipments.find((s) => s.id === req.params.shipmentId);
+  if (
+    shipment &&
+    req.user?.role === "CUSTOMER" &&
+    shipment.customerName !== req.user.customerOrg
+  ) {
+    return res.status(403).json({ error: "Forbidden: Cannot view telemetry for another customer" });
+  }
+
+  const events = store.trackingEvents
+    .filter((e) => e.shipmentId === req.params.shipmentId)
+    .map((ev) =>
+      req.user?.role === "CUSTOMER"
+        ? { ...ev, lat: Number(ev.lat.toFixed(2)), lng: Number(ev.lng.toFixed(2)) }
+        : ev
+    );
+
+  return res.json({ shipmentId: req.params.shipmentId, count: events.length, data: events });
 });
 
-router.post("/", (req, res) => {
+router.post("/", authorizeRoles("ADMIN", "DISPATCHER", "DRIVER"), (req, res) => {
   const parsed = trackingEventSchema.safeParse(req.body);
   if (!parsed.success) {
     return res.status(400).json({ error: "Validation failed", details: parsed.error.flatten() });
