@@ -11,12 +11,15 @@ import ragRouter from "./routes/rag.js";
 import workflowsRouter from "./routes/workflows.js";
 import integrationsRouter from "./routes/integrations.js";
 import docsRouter from "./routes/docs.js";
+import metricsRouter from "./routes/metrics.js";
 import { authenticate, authorizeRoles } from "./middleware/authMiddleware.js";
+import { securityAndObservabilityMiddleware } from "./observability/metricsMiddleware.js";
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
+app.use(securityAndObservabilityMiddleware);
 if (process.env.NODE_ENV !== "test") {
   app.use(morgan("dev"));
 }
@@ -31,6 +34,7 @@ app.get("/health", (_req, res) => {
 
 app.use("/api/auth", authRouter);
 app.use("/api/docs", docsRouter);
+app.use("/api/metrics", metricsRouter);
 app.use("/api/shipments", authenticate, shipmentsRouter);
 app.use(
   "/api/fleet",

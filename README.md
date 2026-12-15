@@ -23,14 +23,12 @@ RouteSphere is a full-stack, AI-enabled logistics and fleet telemetry platform e
 | **11** | **Logistics CI/CD** | Completed | GitHub Actions CI/CD workflow (`routesphere-ci.yml`) running UI/API/Python tests, `npm audit`, AI quality gate (`npm run ai:gate`) & Docker builds |
 | **12** | **Edge-Case & AI Testing** | Completed | Duplicate/out-of-order GPS tests, impossible teleportation guard (`>250 km/h`), concurrent dispatch race-condition locks & AI safety regression suite |
 | **13** | **API Docs & Model Card** | Completed | OpenAPI 3.0 spec, Postman collection, webhook contracts, Mermaid sequence diagrams, AI Model Card & live `/api/docs/*` endpoints |
+| **14** | **Logistics Deployment** | Completed | Cloud blueprints (`render.yaml`, `frontend/vercel.json`), DB backup script (`scripts/backup_db.sh`), security headers & latency/token observability (`GET /api/metrics`) |
 
 ---
 
 ## Quick Start
 
-### 1. Frontend (`http://localhost:3000`)
+### Full-Stack Docker Orchestration
 ```bash
-cd frontend
-npm install
-npm test
-npm run dev
+docker compose up --build -d

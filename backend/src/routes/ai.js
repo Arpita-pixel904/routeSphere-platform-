@@ -5,6 +5,7 @@ import { generateLogisticsInsight } from "../services/llmOrchestrator.js";
 import { inspectPromptSecurity } from "../security/promptGuard.js";
 import { getPromptCatalog, getActivePrompt } from "../ai/promptRegistry.js";
 import { runAiEvaluationSuite } from "../ai/promptEvaluator.js";
+import { recordAiUsage } from "../observability/metricsMiddleware.js";
 
 const router = Router();
 
@@ -29,6 +30,7 @@ router.post("/copilot", (req, res) => {
 
   const guard = inspectPromptSecurity(parsed.data.prompt);
   if (!guard.safe) {
+    recordAiUsage({ promptText: parsed.data.prompt, blocked: true });
     return res.status(400).json({
       error: "SecurityPolicyViolation",
       message: guard.reason,
@@ -51,6 +53,12 @@ router.post("/copilot", (req, res) => {
     prompt: guard.sanitizedPrompt,
     shipmentId: parsed.data.shipmentId,
     store: scopedStore,
+  });
+
+  recordAiUsage({
+    promptText: guard.sanitizedPrompt,
+    answerText: result.answer,
+    blocked: false,
   });
 
   return res.json({
