@@ -13,6 +13,8 @@ RouteSphere is a full-stack, AI-enabled logistics and fleet telemetry platform e
 | **01** | **Logistics Frontend** | Completed | Next.js App Router + Tailwind UI (`Dispatcher`, `Driver`, `Warehouse`, `Customer Tracking`), AI Dispatch Copilot Drawer & Jest tests |
 | **02** | **Logistics Backend APIs** | Completed | Node.js + Express (ES Modules) REST APIs (Shipments, Fleet, Drivers, Assignments, Routes, Tracking, POD, Maintenance), Zod validation, AI Copilot endpoint & Supertest suite |
 | **03** | **Logistics Database & RAG** | Completed | PostgreSQL schema migrations, seed data, atomic `BEGIN/COMMIT/ROLLBACK` dispatch transactions & vector-grounded RAG SOP retriever (`POST /api/rag/retrieve`) |
+| **04** | **Location & Role Security** | Completed | JWT authentication (`POST /api/auth/login`), 5-role RBAC middleware, customer shipment isolation, GPS coordinate privacy & AI prompt-injection guardrails |
+| **05** | **Python Route Optimization** | Completed | Python geospatial ETA calculator, capacity & delivery-window route optimizer, telemetry data cleaning/congestion pipeline & unit tests |
 
 ---
 
