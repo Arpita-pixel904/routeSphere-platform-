@@ -1,0 +1,170 @@
+export const createInitialState = () => ({
+  shipments: [
+    {
+      id: "SHP-1001",
+      trackingCode: "RS-88421-PNQ",
+      customerName: "Apex Electronics Ltd",
+      origin: "Pune Hub (Chakan)",
+      destination: "Mumbai Port Terminal 2",
+      status: "IN_TRANSIT",
+      priority: "HIGH",
+      weightKg: 420,
+      driverId: "DRV-01",
+      vehicleId: "VEH-101",
+      routeId: "RTE-01",
+      etaMinutes: 45,
+      delayReason: null,
+      pod: null,
+      createdAt: "2026-12-15T08:00:00.000Z",
+    },
+    {
+      id: "SHP-1002",
+      trackingCode: "RS-88422-BLR",
+      customerName: "FreshMart Cold Chain",
+      origin: "Nashik Agro Warehouse",
+      destination: "Pune Hinjewadi Phase 2",
+      status: "DELAYED",
+      priority: "CRITICAL",
+      weightKg: 890,
+      driverId: "DRV-02",
+      vehicleId: "VEH-104",
+      routeId: "RTE-02",
+      etaMinutes: 110,
+      delayReason: "Heavy highway congestion near Sangamner bypass (+35m)",
+      pod: null,
+      createdAt: "2026-12-15T07:00:00.000Z",
+    },
+    {
+      id: "SHP-1003",
+      trackingCode: "RS-88423-DEL",
+      customerName: "Vanguard MedTech",
+      origin: "Pune Hadapsar Fulfillment",
+      destination: "Bengaluru Electronic City",
+      status: "CREATED",
+      priority: "HIGH",
+      weightKg: 310,
+      driverId: null,
+      vehicleId: null,
+      routeId: null,
+      etaMinutes: 680,
+      delayReason: null,
+      pod: null,
+      createdAt: "2026-12-15T10:30:00.000Z",
+    },
+  ],
+  vehicles: [
+    {
+      id: "VEH-101",
+      plate: "MH-12-TR-4410",
+      type: "20ft Box Truck",
+      capacityKg: 3500,
+      status: "ACTIVE",
+      fuelPct: 78,
+    },
+    {
+      id: "VEH-104",
+      plate: "MH-15-RF-8821",
+      type: "Reefer Van",
+      capacityKg: 2000,
+      status: "ACTIVE",
+      fuelPct: 54,
+    },
+    {
+      id: "VEH-108",
+      plate: "MH-14-LG-1904",
+      type: "32ft Container",
+      capacityKg: 7000,
+      status: "AVAILABLE",
+      fuelPct: 92,
+    },
+  ],
+  drivers: [
+    {
+      id: "DRV-01",
+      name: "Ramesh Kulkarni",
+      licenseNo: "MH12-2018-9941",
+      phone: "+91-9822011101",
+      status: "ON_ROUTE",
+    },
+    {
+      id: "DRV-02",
+      name: "Suresh Jadhav",
+      licenseNo: "MH15-2017-4420",
+      phone: "+91-9822011102",
+      status: "ON_ROUTE",
+    },
+    {
+      id: "DRV-03",
+      name: "Imran Shaikh",
+      licenseNo: "MH14-2020-7719",
+      phone: "+91-9822011103",
+      status: "AVAILABLE",
+    },
+  ],
+  routes: [
+    {
+      id: "RTE-01",
+      name: "Pune-Mumbai Expressway Corridor",
+      distanceKm: 158,
+      estimatedMinutes: 165,
+      waypoints: ["Chakan Hub", "Lonavala Toll", "Panvel Junction", "Mumbai Port T2"],
+    },
+    {
+      id: "RTE-02",
+      name: "Nashik-Pune NH60 Highway",
+      distanceKm: 212,
+      estimatedMinutes: 260,
+      waypoints: ["Nashik Warehouse", "Sangamner Bypass", "Chakan", "Hinjewadi Phase 2"],
+    },
+  ],
+  assignments: [
+    {
+      id: "ASN-501",
+      shipmentId: "SHP-1001",
+      driverId: "DRV-01",
+      vehicleId: "VEH-101",
+      routeId: "RTE-01",
+      status: "ACTIVE",
+      assignedAt: "2026-12-15T08:10:00.000Z",
+    },
+  ],
+  trackingEvents: [
+    {
+      id: "TRK-9001",
+      shipmentId: "SHP-1001",
+      lat: 19.0176,
+      lng: 73.0287,
+      speedKmph: 62,
+      locationNote: "Panvel Junction",
+      timestamp: "2026-12-15T10:50:00.000Z",
+    },
+    {
+      id: "TRK-9002",
+      shipmentId: "SHP-1002",
+      lat: 19.5123,
+      lng: 74.1982,
+      speedKmph: 14,
+      locationNote: "Sangamner Bypass",
+      timestamp: "2026-12-15T09:15:00.000Z",
+    },
+  ],
+  maintenanceLogs: [
+    {
+      id: "MNT-301",
+      vehicleId: "VEH-104",
+      issue: "Reefer compressor pressure calibration",
+      severity: "MEDIUM",
+      status: "SCHEDULED",
+      loggedAt: "2026-12-15T06:30:00.000Z",
+    },
+  ],
+});
+
+export const store = createInitialState();
+
+export function resetStore() {
+  const fresh = createInitialState();
+  Object.keys(fresh).forEach((key) => {
+    store[key] = fresh[key];
+  });
+}
