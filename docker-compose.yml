@@ -1,0 +1,135 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: routesphere-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-routesphere}
+    ports:
+      - "5432:5432"
+    volumes:
+      - routesphere_pgdata:/var/lib/postgresql/data
+      - ./backend/db/migrations/001_init_logistics_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./backend/db/seeds/001_seed_logistics_data.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d routesphere"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - routesphere-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: routesphere-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - routesphere-net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: routesphere-backend
+    environment:
+      PORT: 4000
+      NODE_ENV: production
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/routesphere
+      REDIS_URL: redis://redis:6379
+      USE_POSTGRES: "true"
+      JWT_SECRET: ${JWT_SECRET:-routesphere-super-secret-jwt-key-2026}
+      TRACKING_SERVICE_URL: http://tracking-service:8000
+    ports:
+      - "4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:4000/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+    networks:
+      - routesphere-net
+
+  tracking-service:
+    build:
+      context: ./tracking-service
+      dockerfile: Dockerfile
+    container_name: routesphere-tracking
+    environment:
+      REDIS_URL: redis://redis:6379
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/routesphere
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+    networks:
+      - routesphere-net
+
+  dispatch-worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: routesphere-worker
+    command: ["node", "src/worker.js"]
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/routesphere
+      REDIS_URL: redis://redis:6379
+      USE_POSTGRES: "true"
+      WORKER_INTERVAL_MS: 60000
+    depends_on:
+      backend:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - routesphere-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: routesphere-frontend
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+      NEXT_PUBLIC_TRACKING_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+      tracking-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000"]
+      interval: 25s
+      timeout: 5s
+      retries: 3
+    networks:
+      - routesphere-net
+
+volumes:
+  routesphere_pgdata:
+
+networks:
+  routesphere-net:
+    driver: bridge
