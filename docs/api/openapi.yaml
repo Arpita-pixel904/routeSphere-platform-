@@ -1,0 +1,105 @@
+openapi: 3.0.3
+info:
+  title: RouteSphere Logistics, Telemetry & AI Dispatch API
+  version: 1.0.0
+  description: >
+    Enterprise REST API for shipment lifecycle management, fleet & driver dispatch,
+    real-time GPS telemetry ingestion, grounded RAG SOP retrieval, and AI Copilot insights.
+servers:
+  - url: http://localhost:4000
+    description: Local Backend API Server
+  - url: http://localhost:8000
+    description: FastAPI Real-Time Telemetry Microservice
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security:
+  - BearerAuth: []
+
+paths:
+  /health:
+    get:
+      summary: Service health check
+      security: []
+      responses:
+        "200":
+          description: Service operational status
+
+  /api/auth/login:
+    post:
+      summary: Authenticate user and issue role-scoped JWT token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  example: dispatch@routesphere.io
+      responses:
+        "200":
+          description: JWT token and role profile
+
+  /api/shipments:
+    get:
+      summary: List shipments (automatically scoped by RBAC role)
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+        - in: query
+          name: trackingCode
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Filtered shipment list
+    post:
+      summary: Create a new shipment
+      responses:
+        "201":
+          description: Shipment created
+
+  /api/assignments:
+    post:
+      summary: Atomically assign a driver and vehicle to a shipment
+      responses:
+        "201":
+          description: Dispatch assignment created
+        "409":
+          description: Vehicle capacity exceeded, maintenance lock, or concurrent conflict
+
+  /api/tracking:
+    post:
+      summary: Ingest GPS checkpoint with duplicate and teleportation speed guards
+      responses:
+        "201":
+          description: Checkpoint recorded
+        "422":
+          description: Impossible GPS coordinate jump
+
+  /api/workflows/delay-sweep:
+    post:
+      summary: Run multi-step stateful agentic delay detection and mitigation workflow
+      responses:
+        "201":
+          description: Workflow execution report
+
+  /api/ai/copilot:
+    post:
+      summary: Query RouteSphere Dispatch Copilot (grounded in RAG SOPs and live telemetry)
+      responses:
+        "200":
+          description: Grounded insight with citations
+        "400":
+          description: Blocked by prompt-injection security guardrail

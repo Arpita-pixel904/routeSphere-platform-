@@ -10,6 +10,7 @@ import aiRouter from "./routes/ai.js";
 import ragRouter from "./routes/rag.js";
 import workflowsRouter from "./routes/workflows.js";
 import integrationsRouter from "./routes/integrations.js";
+import docsRouter from "./routes/docs.js";
 import { authenticate, authorizeRoles } from "./middleware/authMiddleware.js";
 
 const app = express();
@@ -29,6 +30,7 @@ app.get("/health", (_req, res) => {
 });
 
 app.use("/api/auth", authRouter);
+app.use("/api/docs", docsRouter);
 app.use("/api/shipments", authenticate, shipmentsRouter);
 app.use(
   "/api/fleet",

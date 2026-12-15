@@ -1,0 +1,91 @@
+{
+  "info": {
+    "name": "RouteSphere Logistics & AI Platform",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "End-to-end Postman collection for RouteSphere Auth, Shipments, Dispatch, GPS Tracking, Workflows, and AI Copilot."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000" },
+    { "key": "trackingUrl", "value": "http://localhost:8000" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth - Dispatcher Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"dispatch@routesphere.io\"\n}"
+        }
+      }
+    },
+    {
+      "name": "2. Shipments - List All",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/shipments"
+      }
+    },
+    {
+      "name": "3. Dispatch - Create Atomic Assignment",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/api/assignments",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"shipmentId\": \"SHP-1003\",\n  \"driverId\": \"DRV-03\",\n  \"vehicleId\": \"VEH-108\",\n  \"routeId\": \"RTE-01\"\n}"
+        }
+      }
+    },
+    {
+      "name": "4. Tracking - Ingest GPS Ping (FastAPI)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{trackingUrl}}/api/v1/telemetry/ingest",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"event_id\": \"TRK-POSTMAN-01\",\n  \"shipment_id\": \"SHP-1001\",\n  \"vehicle_id\": \"VEH-101\",\n  \"lat\": 18.9912,\n  \"lng\": 72.9410,\n  \"speed_kmph\": 56.0,\n  \"location_note\": \"Vashi Toll Plaza\",\n  \"recorded_at\": \"2026-12-16T08:00:00Z\"\n}"
+        }
+      }
+    },
+    {
+      "name": "5. Workflows - Run Agentic Delay Sweep",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/api/workflows/delay-sweep",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"slaThresholdMinutes\": 90,\n  \"autoReroute\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "6. AI Copilot - Query Grounded Delay Risk",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/api/ai/copilot",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"prompt\": \"Which cold chain shipments are delayed and what SOP applies?\"\n}"
+        }
+      }
+    }
+  ]
+}
