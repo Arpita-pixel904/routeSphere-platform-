@@ -2,6 +2,7 @@ import { Router } from "express";
 import { store } from "../store/memoryStore.js";
 import { trackingEventSchema } from "../validators/schemas.js";
 import { authorizeRoles } from "../middleware/authMiddleware.js";
+import { getIncidentStatus } from "../incidents/incidentSimulator.js";
 
 const router = Router();
 
@@ -27,6 +28,7 @@ router.get("/:shipmentId", (req, res) => {
     return res.status(403).json({ error: "Forbidden: Cannot view telemetry for another customer" });
   }
 
+  const incident = getIncidentStatus();
   const events = store.trackingEvents
     .filter((e) => e.shipmentId === req.params.shipmentId)
     .map((ev) =>
@@ -35,10 +37,28 @@ router.get("/:shipmentId", (req, res) => {
         : ev
     );
 
-  return res.json({ shipmentId: req.params.shipmentId, count: events.length, data: events });
+  return res.json({
+    shipmentId: req.params.shipmentId,
+    degradedMode: incident.gpsOutageActive,
+    fallbackNotice: incident.gpsOutageActive
+      ? "GPS live stream degraded; serving last verified checkpoint projection."
+      : null,
+    count: events.length,
+    data: events,
+  });
 });
 
 router.post("/", authorizeRoles("ADMIN", "DISPATCHER", "DRIVER"), (req, res) => {
+  const incident = getIncidentStatus();
+  if (incident.gpsOutageActive) {
+    return res.status(503).json({
+      error: "GpsTelemetryOutage",
+      degradedMode: true,
+      fallbackAction: "QUEUED_ON_EDGE_DEVICE_FOR_REPLAY",
+      message: "Live GPS ingestion temporarily unavailable during simulated outage; buffered for idempotent replay.",
+    });
+  }
+
   const parsed = trackingEventSchema.safeParse(req.body);
   if (!parsed.success) {
     return res.status(400).json({ error: "Validation failed", details: parsed.error.flatten() });

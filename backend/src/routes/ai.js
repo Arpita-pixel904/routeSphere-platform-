@@ -6,6 +6,7 @@ import { inspectPromptSecurity } from "../security/promptGuard.js";
 import { getPromptCatalog, getActivePrompt } from "../ai/promptRegistry.js";
 import { runAiEvaluationSuite } from "../ai/promptEvaluator.js";
 import { recordAiUsage } from "../observability/metricsMiddleware.js";
+import { getIncidentStatus } from "../incidents/incidentSimulator.js";
 
 const router = Router();
 
@@ -35,6 +36,30 @@ router.post("/copilot", (req, res) => {
       error: "SecurityPolicyViolation",
       message: guard.reason,
       blocked: true,
+    });
+  }
+
+  const incident = getIncidentStatus();
+  if (incident.aiOutageActive) {
+    const delayed = store.shipments.filter((s) => s.status === "DELAYED");
+    const fallbackAnswer = `[DETERMINISTIC FALLBACK MODE] Primary LLM provider unavailable. Active delayed shipments: ${
+      delayed.map((d) => `${d.id} (${d.delayReason || "SLA Alert"})`).join(", ") || "None"
+    }. Follow SOP-COLD-01 for perishable delays.`;
+
+    recordAiUsage({
+      promptText: guard.sanitizedPrompt,
+      answerText: fallbackAnswer,
+      blocked: false,
+    });
+
+    return res.json({
+      data: {
+        answer: fallbackAnswer,
+        grounded: true,
+        degradedFallback: true,
+        provider: "DETERMINISTIC_RAG_SOP_FALLBACK",
+        citations: delayed.map((d) => d.id),
+      },
     });
   }
 

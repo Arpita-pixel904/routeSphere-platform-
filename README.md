@@ -2,11 +2,11 @@
 
 **Repository:** `https://github.com/Arpita-pixel904/routeSphere-platform-`
 
-RouteSphere is a full-stack, AI-enabled logistics and fleet telemetry platform engineered across 15 progressive production assessments—covering dispatcher operations, live GPS tracking, route optimization, RBAC security, event-driven dispatch workflows, Docker orchestration, CI/CD, and cloud deployment.
+RouteSphere is a full-stack, AI-enabled logistics and fleet telemetry platform engineered across **15 progressive production assessments**—covering dispatcher operations, live GPS tracking, route optimization, RBAC security, event-driven dispatch workflows, Docker orchestration, CI/CD, cloud deployment blueprints, and incident chaos resilience.
 
 ---
 
-## Completed Assessments
+## Completed Assessments (15 / 15)
 
 | # | Assessment | Status | Key Deliverables |
 | :--- | :--- | :--- | :--- |
@@ -24,6 +24,7 @@ RouteSphere is a full-stack, AI-enabled logistics and fleet telemetry platform e
 | **12** | **Edge-Case & AI Testing** | Completed | Duplicate/out-of-order GPS tests, impossible teleportation guard (`>250 km/h`), concurrent dispatch race-condition locks & AI safety regression suite |
 | **13** | **API Docs & Model Card** | Completed | OpenAPI 3.0 spec, Postman collection, webhook contracts, Mermaid sequence diagrams, AI Model Card & live `/api/docs/*` endpoints |
 | **14** | **Logistics Deployment** | Completed | Cloud blueprints (`render.yaml`, `frontend/vercel.json`), DB backup script (`scripts/backup_db.sh`), security headers & latency/token observability (`GET /api/metrics`) |
+| **15** | **Incident Simulation & RCA** | Completed | Simulated GPS telemetry outage & AI provider failover drills (`POST /api/incidents/simulate`), deterministic fallback modes & automated RCA generator (`POST /api/incidents/recover`) |
 
 ---
 

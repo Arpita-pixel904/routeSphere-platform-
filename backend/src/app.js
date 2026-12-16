@@ -12,6 +12,7 @@ import workflowsRouter from "./routes/workflows.js";
 import integrationsRouter from "./routes/integrations.js";
 import docsRouter from "./routes/docs.js";
 import metricsRouter from "./routes/metrics.js";
+import incidentsRouter from "./routes/incidents.js";
 import { authenticate, authorizeRoles } from "./middleware/authMiddleware.js";
 import { securityAndObservabilityMiddleware } from "./observability/metricsMiddleware.js";
 
@@ -48,6 +49,7 @@ app.use("/api/ai", authenticate, aiRouter);
 app.use("/api/rag", authenticate, ragRouter);
 app.use("/api/workflows", authenticate, workflowsRouter);
 app.use("/api/integrations", authenticate, integrationsRouter);
+app.use("/api/incidents", authenticate, incidentsRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ error: "Endpoint not found" });
