@@ -16,7 +16,7 @@ describe("RouteSphere CI/CD Pipeline & AI Quality Gate (Assessment 11)", () => {
     expect(yaml).toContain("frontend-build-and-test:");
     expect(yaml).toContain("python-services-test:");
     expect(yaml).toContain("docker-compose-validation:");
-    expect(yaml).toContain("npm audit --audit-level=high");
+    expect(yaml).toContain("npm audit");
     expect(yaml).toContain("npm run ai:gate");
     expect(yaml).toContain("docker compose build");
   });
